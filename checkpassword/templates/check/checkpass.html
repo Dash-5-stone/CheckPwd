@@ -1,0 +1,97 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Document</title>
+</head> 
+    <body class="bg-gray-100 h-auto flex items-center justify-center py-32 ">
+        <div class="bg-white p-8 rounded-lg shadow-md w-5/6 ">
+            <h1 class="text-2xl font-bold mb-6 text-gray-800 text-center">Vérificateur de mot de passe</h1>
+            <div class="space-y-4">
+                <input type="password" id="passwordInput" 
+                       class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                       placeholder="Entrez votre mot de passe">
+                
+                <div class="h-2 bg-gray-200 rounded-full">
+                    <div id="strengthBar" class="h-2 rounded-full transition-all duration-300 w-0"></div>
+                   
+                </div>
+                <div id="strengthText" class="text-sm font-medium text-center"></div>
+
+            </div>
+            <p>Votre mot de passe doit avoir:</p>
+            <ul>
+                <li id="lengthText" class="text-red-500">Au moins 8 caractères</li>
+                <li id="uppercaseText" class="text-red-500">Une lettre majuscule</li>
+                <li id="lowercaseText" class="text-red-500">Une lettre minuscule</li>
+                <li id="numberText" class="text-red-500">Un chiffre</li>
+                <li id="specialCharText" class="text-red-500">Un caractère spécial</li>
+            </ul>
+            <p class="font-bold">NB: Evitez de mettre des informations personnelles dans vos mots de passes</p>
+        </div>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const passwordInput = document.getElementById('passwordInput');
+                const strengthBar = document.getElementById('strengthBar');
+                const strengthText = document.getElementById('strengthText');
+                const lengthText = document.getElementById('lengthText');
+                const uppercaseText = document.getElementById('uppercaseText');
+                const lowercaseText = document.getElementById('lowercaseText');
+                const numberText = document.getElementById('numberText');
+                const specialCharText = document.getElementById('specialCharText');
+                const updateStrength=(password)=>{
+                            let strength = 0;
+                            const checks={
+                                length:password.length>=8,
+                                uppercase:/[A-Z]/.test(password),
+                                lowercase:/[a-z]/.test(password),
+                                number:/[0-9]/.test(password),
+                                specialChar:/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)
+
+                            };
+                            lengthText.className=checks.length?'text-green-500':'text-red-500';
+                            uppercaseText.className=checks.uppercase?'text-green-500':'text-red-500';
+                            lowercaseText.className=checks.lowercase?'text-green-500':'text-red-500';
+                            numberText.className=checks.number?'text-green-500':'text-red-500';
+                            specialCharText.className=checks.specialChar?'text-green-500':'text-red-500';
+                           strength=Object.values(checks).filter(Boolean).length;
+                           const pourcentage=(strength/5)*100;
+                           strengthBar.style.width=pourcentage+'%';
+                           let color, text;
+                           if(strength==0){
+                            color='bg-gray-200';
+                            text='Faible';      
+                           } else if (strength === 1) {
+                        color = 'bg-red-500';
+                        text = 'Faible';
+                    } else if (strength === 2) {
+                        color = 'bg-orange-500';
+                        text = 'Moyen';
+                    } else if (strength === 3) {
+                        color = 'bg-yellow-500';
+                        text = 'Bon';
+                    } else if (strength === 4) {
+                        color = 'bg-lime-500';
+                        text = 'Fort';
+                    } else {
+                        color = 'bg-green-500';
+                        text = 'Très fort';
+                    }
+                    strengthBar.className = `h-2 rounded-full transition-all duration-300 ${color}`;
+                    
+                    // Mettre à jour le texte d'indication de force
+                    strengthText.textContent = text;
+                }
+                
+                // Ajouter l'écouteur d'événement pour détecter les changements de saisie
+                passwordInput.addEventListener('input', function() {
+                    updateStrength(this.value);
+                });
+            });
+                
+        </script>
+</body>
+</html>
